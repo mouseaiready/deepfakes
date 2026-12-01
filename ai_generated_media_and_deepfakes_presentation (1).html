@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Generated Media and Deepfakes | Higher Education Workshop</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & MSUM-INSPIRED HIGH-CONTRAST PALETTE
+       100% self-contained CSS: zero external fonts, scripts, or stylesheets.
+       ========================================================================== */
+    :root {
+      --bg-canvas: #14171A;          /* Deep slate/charcoal canvas */
+      --bg-surface: #1E2329;         /* Elevated card surface */
+      --bg-surface-alt: #252B33;     /* Secondary surface */
+      --bg-topbar: #0F1215;          /* Top & bottom bar surface */
+      --text-primary: #F4F6F8;       /* Crisp white/light text */
+      --text-secondary: #CBD2D9;     /* High-legibility secondary text */
+      --text-muted: #9AA5B1;         /* Muted metadata text */
+      --accent-red: #C8102E;         /* MSUM Red accent */
+      --accent-red-hover: #A30D25;   /* Darker MSUM Red */
+      --accent-red-soft: rgba(200, 16, 46, 0.16);
+      --accent-red-border: rgba(200, 16, 46, 0.55);
+      --neutral-gray: #776E64;       /* Warm neutral gray */
+      --neutral-gray-soft: rgba(119, 110, 100, 0.22);
+      --accent-amber: #F59E0B;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-amber-border: rgba(245, 158, 11, 0.45);
+      --accent-teal: #38BDF8;
+      --accent-teal-soft: rgba(56, 189, 248, 0.12);
+      --accent-teal-border: rgba(56, 189, 248, 0.4);
+      --border-subtle: #2E353E;
+      --border-strong: #414A56;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 18px 46px rgba(0, 0, 0, 0.48);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --topbar-h: 56px;
+      --bottombar-h: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: #60A5FA;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: #93C5FD;
+    }
+
+    /* ==========================================================================
+       2. AUDIENCE WINDOW SHELL (100% FREE OF SPEAKER NOTES OR PRESENTER CLUTTER)
+       ========================================================================== */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 860px) {
+      .brand-meta {
+        display: none;
+      }
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.46rem 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      min-height: 36px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-surface-alt);
+      border-color: #5C6777;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-red-hover);
+      border-color: var(--accent-red-hover);
+    }
+
+    .btn-active {
+      background: #0E7490;
+      border-color: #22D3EE;
+      color: #FFFFFF;
+    }
+
+    .kbd {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.35rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @media (max-width: 720px) {
+      .kbd {
+        display: none;
+      }
+      .btn {
+        padding: 0.44rem 0.65rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--border-subtle);
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 39;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-red);
+      width: 5%;
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       3. WIDESCREEN AUDIENCE STAGE (16:9 / FULL VIEWPORT PRESENTATION CANVAS)
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(1rem, 2.2vw, 1.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-stage {
+      width: 100%;
+      min-height: clamp(540px, 74vh, 780px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(1.5rem, 3.2vw, 2.85rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .slide-stage.hero-mode {
+      background: linear-gradient(155deg, #181C22 0%, #101318 100%);
+      border-color: var(--accent-red-border);
+    }
+
+    /* Audience-Only Pure Projection Mode (H key) */
+    body.audience-pure .topbar,
+    body.audience-pure .bottombar,
+    body.audience-pure .popup-alert {
+      display: none !important;
+    }
+
+    body.audience-pure .progress-track {
+      top: 0;
+    }
+
+    body.audience-pure .workspace {
+      max-width: 1480px;
+      min-height: calc(100vh - 3px);
+      padding: 1.25rem;
+    }
+
+    body.audience-pure .slide-stage {
+      min-height: calc(100vh - 2.75rem);
+    }
+
+    .pure-restore-pill {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(15, 18, 21, 0.78);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0.25;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    body.audience-pure .pure-restore-pill {
+      display: inline-flex;
+    }
+
+    .pure-restore-pill:hover {
+      opacity: 1;
+      color: #FFFFFF;
+    }
+
+    /* Popup Blocker Fallback Banner (only shown if window.open is blocked) */
+    .popup-alert {
+      display: none;
+      background: #2B171B;
+      border-bottom: 1px solid var(--accent-red);
+      padding: 0.7rem 1.25rem;
+      color: #FECACA;
+      font-size: 0.88rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .popup-alert.open {
+      display: flex;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottombar {
+      height: var(--bottombar-h);
+      background: var(--bg-topbar);
+      border-top: 1px solid var(--border-subtle);
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      bottom: 0;
+      z-index: 40;
+    }
+
+    .slide-counter {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* ==========================================================================
+       4. SLIDE CONTENT COMPONENTS & TYPOGRAPHY
+       ========================================================================== */
+    .slide-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .kicker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #FCA5A5;
+      background: var(--accent-red-soft);
+      border: 1px solid var(--accent-red-border);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .tag-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--neutral-gray-soft);
+      border: 1px solid rgba(119, 110, 100, 0.45);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .tag-pill.teal {
+      color: #BAE6FD;
+      background: var(--accent-teal-soft);
+      border-color: var(--accent-teal-border);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1.14;
+      color: #FFFFFF;
+      margin-top: 0.35rem;
+    }
+
+    .slide-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.22;
+      color: #FFFFFF;
+    }
+
+    .slide-subhead {
+      font-size: clamp(1rem, 1.45vw, 1.16rem);
+      color: var(--text-secondary);
+      max-width: 74ch;
+    }
+
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero-prompt-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-red);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      font-size: 1.12rem;
+      color: #FFFFFF;
+    }
+
+    .hero-meta-note {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+    }
+
+    /* Responsive Card Grids */
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    .card.accent-red {
+      border-color: var(--accent-red-border);
+      background: linear-gradient(180deg, rgba(200, 16, 46, 0.12) 0%, var(--bg-surface-alt) 100%);
+    }
+
+    .card.accent-teal {
+      border-color: var(--accent-teal-border);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.09) 0%, var(--bg-surface-alt) 100%);
+    }
+
+    .card.accent-amber {
+      border-color: var(--accent-amber-border);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, var(--bg-surface-alt) 100%);
+    }
+
+    .card-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #FCA5A5;
+    }
+
+    .card.accent-teal .card-eyebrow {
+      color: #7DD3FC;
+    }
+
+    .card.accent-amber .card-eyebrow {
+      color: #FCD34D;
+    }
+
+    .card-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.32;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      margin-top: 0.25rem;
+    }
+
+    .bullet-list li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .bullet-list li::before {
+      content: "•";
+      color: var(--accent-red);
+      font-weight: 900;
+      position: absolute;
+      left: 0;
+    }
+
+    .callout {
+      background: var(--accent-red-soft);
+      border: 1px solid var(--accent-red-border);
+      border-left: 4px solid var(--accent-red);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+    }
+
+    .callout.teal {
+      background: var(--accent-teal-soft);
+      border-color: var(--accent-teal-border);
+      border-left-color: var(--accent-teal);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.68rem;
+    }
+
+    @media (min-width: 720px) {
+      .checklist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .checklist-item {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.78rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Interactive Poll Cards (Slide 16) */
+    .poll-card {
+      text-align: left;
+      appearance: none;
+      width: 100%;
+      background: var(--bg-surface-alt);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.2rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .poll-card:hover {
+      border-color: #64748B;
+    }
+
+    .poll-card.selected {
+      border-color: var(--accent-red);
+      background: rgba(200, 16, 46, 0.16);
+    }
+
+    .poll-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .poll-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .poll-card.selected .poll-pill {
+      background: var(--accent-red);
+      color: #FFFFFF;
+    }
+
+    .first-move-reveal {
+      display: none;
+      margin-top: 0.35rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--accent-teal-border);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .first-move-reveal.visible {
+      display: block;
+    }
+
+    /* D2L Assignment Box (Slide 18) */
+    .d2l-panel {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .d2l-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .d2l-step {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.78rem 0.95rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .d2l-step strong {
+      display: block;
+      color: #FFFFFF;
+      margin-bottom: 0.2rem;
+    }
+
+    .link-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.4rem;
+    }
+
+    .ext-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.44rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      color: #93C5FD;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .ext-chip:hover {
+      border-color: #60A5FA;
+      background: #1A222D;
+    }
+
+    .slide-bottom {
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. MODALS (CONTENTS, D2L ASSIGNMENT) & TOAST
+       ========================================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 820px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top {
+      padding: 1rem 1.25rem;
+      background: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-top h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .modal-scroll {
+      padding: 1.15rem 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .toc-btn {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.95rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .toc-btn:hover {
+      border-color: var(--accent-red);
+    }
+
+    .toc-btn.current {
+      border-color: var(--accent-red);
+      background: var(--accent-red-soft);
+    }
+
+    .script-card {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .script-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #FCA5A5;
+    }
+
+    .script-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: calc(var(--bottombar-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #10B981;
+      color: #06281E;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       6. PRINT / SAVE AS PDF STYLESHEET
+       ========================================================================== */
+    .print-deck {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      .topbar, .progress-track, .workspace, .bottombar, .modal-overlay, .toast-banner, .popup-alert, .pure-restore-pill {
+        display: none !important;
+      }
+      .print-deck {
+        display: block !important;
+        padding: 0.25in;
+      }
+      .print-slide-page {
+        page-break-after: always;
+        break-after: page;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        padding: 0.35in;
+        margin-bottom: 0.3in;
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      .print-slide-page * {
+        color: #111827 !important;
+        background: transparent !important;
+        border-color: #CBD5E1 !important;
+      }
+      .print-notes-box {
+        margin-top: 0.25in;
+        padding-top: 0.15in;
+        border-top: 2px solid #C8102E !important;
+        font-size: 10pt;
+      }
+      .print-notes-box h4 {
+        font-size: 10pt;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        color: #C8102E !important;
+      }
+      .print-notes-box p {
+        margin-bottom: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR (AUDIENCE SCREEN — ZERO SPEAKER NOTES OR TIMERS SHOWN HERE) -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-badge" aria-hidden="true"></span>
+        <span class="brand-title">AI-Generated Media and Deepfakes</span>
+        <span class="brand-meta">· Higher Education Workshop (45 min)</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn" id="btnContents" aria-label="Open slide contents">
+          Contents <span class="kbd">C</span>
+        </button>
+        <button type="button" class="btn" id="btnD2L" aria-label="Open D2L Faculty Assignment">
+          D2L Lab <span class="kbd">A</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btnPresenterView" aria-label="Open separate Presenter View window">
+          Presenter View <span class="kbd">P</span>
+        </button>
+        <button type="button" class="btn" id="btnPureAudience" aria-label="Hide controls for pure audience view">
+          Clean Screen <span class="kbd">H</span>
+        </button>
+        <button type="button" class="btn" id="btnFullscreen" aria-label="Toggle fullscreen">
+          Fullscreen <span class="kbd">F</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- POPUP BLOCKER NOTICE (ONLY APPEARS IF BROWSER BLOCKS SECOND WINDOW) -->
+    <div class="popup-alert" id="popupAlert" role="alert">
+      <span>
+        <strong>Popup blocked:</strong> Allow popups for this file in your browser address bar to open the separate Presenter View window on your laptop screen.
+      </span>
+      <div style="display:flex; gap:0.5rem;">
+        <button type="button" class="btn btn-primary" id="btnRetryPresenter">Try Again</button>
+        <button type="button" class="btn" id="btnFallbackCopyNotes">Copy All Speaker Notes</button>
+        <button type="button" class="btn" id="btnDismissAlert">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- MAIN AUDIENCE STAGE (WIDESCREEN PRESENTATION CANVAS) -->
+    <main class="workspace" id="workspace">
+      <section class="slide-stage hero-mode" id="slideStage" aria-live="polite">
+        <div class="slide-top">
+          <div class="kicker-bar">
+            <span class="kicker">Media / Evidence</span>
+            <span class="tag-pill">45 minutes · Higher Education Faculty &amp; Staff Workshop</span>
+          </div>
+          <h1 class="hero-title">AI-Generated Media and Deepfakes</h1>
+          <p class="slide-subhead">How to evaluate what a video, image, or voice can really prove in teaching, research, and campus communication.</p>
+        </div>
+        <div class="slide-body">
+          <div class="hero-prompt-box">
+            <strong>Start here:</strong> What would you verify before citing, teaching with, forwarding, or acting on a clip?
+          </div>
+          <p class="hero-meta-note">
+            A practical, non-forensic habit for checking course materials, student research, and urgent campus messages before they shape decisions.
+          </p>
+        </div>
+        <div class="slide-bottom">
+          <span>Higher Education Media Literacy &amp; Verification Workshop</span>
+          <span>Use ← / → or Space · P for Presenter View · H for Clean Screen · F for Fullscreen</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- RESTORE CONTROLS PILL WHEN IN CLEAN SCREEN (H) MODE -->
+    <button type="button" class="pure-restore-pill" id="btnRestoreControls">Show Controls (H)</button>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <footer class="bottombar">
+      <div class="slide-counter" id="slideCounter">01 / 20</div>
+      <div class="nav-controls">
+        <button type="button" class="btn" id="btnPrev" disabled>← Back</button>
+        <button type="button" class="btn btn-primary" id="btnNext">Next →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRINT-ONLY CONTAINER -->
+  <div class="print-deck" id="printDeck" aria-hidden="true"></div>
+
+  <!-- TABLE OF CONTENTS MODAL -->
+  <div class="modal-overlay" id="contentsModal" role="dialog" aria-modal="true" aria-labelledby="contentsTitle">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <h3 id="contentsTitle">Workshop Contents</h3>
+        <button type="button" class="btn" id="btnCloseContents">Close</button>
+      </div>
+      <div class="modal-scroll" id="tocContainer"></div>
+    </div>
+  </div>
+
+  <!-- D2L ASSIGNMENT MODAL -->
+  <div class="modal-overlay" id="d2lModal" role="dialog" aria-modal="true" aria-labelledby="d2lTitle">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <h3 id="d2lTitle">D2L Brightspace Assignment: Source Verification Lab</h3>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-primary" id="btnModalCopyD2L">Copy Assignment for D2L</button>
+          <button type="button" class="btn" id="btnCloseD2L">Close</button>
+        </div>
+      </div>
+      <div class="modal-scroll" id="d2lContainer"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         REUSABLE D2L ASSIGNMENT TEXT FOR ONE-CLICK COPY
+         ======================================================================== */
+      const D2L_ASSIGNMENT_PROMPT = `Assignment Title: Separating Evidence from Polish: Source Verification Lab
+Estimated Student Time: 30-45 minutes
+
+Instructions for Students:
+Watch the short film In Event of Moon Disaster (MIT Center for Advanced Virtuality: https://moondisaster.org/film). Even though we know Apollo 11 succeeded, the film blends real historical elements with synthetic audio and video. Your goal is to practice the verification habit you need for college research and everyday media: stepping outside the clip rather than relying on gut instinct or AI detectors.
+
+Complete the following four steps in a short response (250-350 words):
+
+1. Identify the Persuasion Cues: Name two specific details in the video (visual, vocal, or contextual) that make the broadcast feel credible as primary historical evidence.
+2. Trace Provenance and Context: Find the original project page or credits for the film. Who created it, when was it released, and what was its stated purpose?
+3. Separate Real from Fabricated: Using at least two independent, credible sources (such as NASA archives, presidential library records, or established historical encyclopedias), list two factual elements in the film that actually happened and two elements that were staged or altered.
+4. Write a Responsible Citation Note: Suppose you wanted to reference this video in a research paper or class presentation. Write two sentences explaining what the clip actually is so your audience does not mistake it for a real 1969 broadcast.
+
+Grading Focus (Quick Rubric):
+- Provenance check (25%): Accurately identifies creator, date, and purpose outside the video frame.
+- Independent verification (50%): Uses credible primary or secondary sources to separate authentic history from synthetic elements.
+- Responsible framing (25%): Clearly states what is verified versus staged without overclaiming.`;
+
+      /* ========================================================================
+         COMPLETE 20-SLIDE DATASET (SLIDES 00 THROUGH 19)
+         ======================================================================== */
+      const SLIDES = [
+        {
+          num: "00",
+          label: "Title: AI-Generated Media and Deepfakes",
+          timing: "0:00–1:30 (1.5 min)",
+          isHero: true,
+          previewSummary: "Opening title slide. Prompts faculty, staff, and students to name what they verify before citing, teaching with, forwarding, or acting on a clip.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">Media / Evidence</span>
+                <span class="tag-pill">45 minutes · Higher Education Faculty &amp; Staff Workshop</span>
+              </div>
+              <h1 class="hero-title">AI-Generated Media and Deepfakes</h1>
+              <p class="slide-subhead">How to evaluate what a video, image, or voice can really prove in teaching, research, and campus communication.</p>
+            </div>
+            <div class="slide-body">
+              <div class="hero-prompt-box">
+                <strong>Start here:</strong> What would you verify before citing, teaching with, forwarding, or acting on a clip?
+              </div>
+              <p class="hero-meta-note">
+                A practical, non-forensic habit for checking course materials, student research, and urgent campus messages before they shape decisions.
+              </p>
+            </div>
+            <div class="slide-bottom">
+              <span>Higher Education Media Literacy &amp; Verification Workshop</span>
+              <span>Use ← / → or Space · P for Presenter View · H for Clean Screen · F for Fullscreen</span>
+            </div>
+          `,
+          notes: [
+            "Welcome everyone: faculty, staff, and students. Today is not about becoming digital forensic specialists or memorizing the names of the latest AI video generators.",
+            "Instead, we are building a practical, shared verification habit you can use tomorrow morning when evaluating a clip for a lecture, a student research paper, or an urgent message in your campus inbox.",
+            "Keep that opening prompt in mind as we begin: before you cite, teach with, forward, or act on a piece of media, what is the very first thing you should check?"
+          ]
+        },
+        {
+          num: "01",
+          label: "01 / The stakes: Media shapes what we cite, teach, and communicate",
+          timing: "1:30–3:30 (2 min)",
+          previewSummary: "Maps why verification matters for Students (assignments & credibility), Faculty (teaching evidence & class media), and Staff (unusual requests & campus operations).",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">01 / The stakes</span>
+                <span class="tag-pill">Why this matters in higher education</span>
+              </div>
+              <h2 class="slide-title">Media shapes what we cite, teach, and communicate</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <span class="card-eyebrow">Students</span>
+                  <div class="card-title">Protect research credibility</div>
+                  <p>Check media used in assignments, presentations, and everyday decisions. Source-checking strengthens coursework and protects academic credibility.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Faculty</span>
+                  <div class="card-title">Model evidence evaluation</div>
+                  <p>Teach students to evaluate digital evidence and check examples before using them in class or citing them in research.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Staff</span>
+                  <div class="card-title">Safeguard campus operations</div>
+                  <p>Verify unusual video, audio, and messages before forwarding them or acting on requests that affect campus decisions.</p>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>Core takeaway:</strong> A shared verification habit helps our campus avoid two errors: <strong>believing fabricated media</strong> and <strong>dismissing authentic evidence as fake</strong>.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>01 / The stakes</span>
+              <span>Slide 2 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Why does this matter specifically in higher education? Because our entire campus runs on evidence and trust, whether that is a student building a presentation, a faculty member selecting a primary source for class, or a staff member responding to an urgent request.",
+            "Notice the two errors at the bottom of the slide. The obvious error is believing something fabricated. The second, equally dangerous error in a university setting is swinging to total cynicism and dismissing real, documented evidence as 'just AI.'"
+          ]
+        },
+        {
+          num: "02",
+          label: "02 / Shared language: A few useful terms",
+          timing: "3:30–5:00 (1.5 min)",
+          previewSummary: "Six concise definitions: Synthetic media, Deepfake, Misinformation, Disinformation, Provenance, and Context.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">02 / Shared language</span>
+                <span class="tag-pill">Working definitions</span>
+              </div>
+              <h2 class="slide-title">A few useful terms</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <div class="card-title">Synthetic media</div>
+                  <p>Audio, images, or video generated or changed with AI.</p>
+                </div>
+                <div class="card">
+                  <div class="card-title">Deepfake</div>
+                  <p>AI-generated or altered media that makes someone appear to say or do something they did not.</p>
+                </div>
+                <div class="card">
+                  <div class="card-title">Misinformation</div>
+                  <p>False or misleading content shared without clear intent to deceive.</p>
+                </div>
+                <div class="card">
+                  <div class="card-title">Disinformation</div>
+                  <p>False or misleading content created or shared to deceive.</p>
+                </div>
+                <div class="card accent-teal">
+                  <div class="card-title">Provenance</div>
+                  <p>Information about where a media file came from and how it changed over time.</p>
+                </div>
+                <div class="card accent-teal">
+                  <div class="card-title">Context</div>
+                  <p>Who made it, when it appeared, and what the surrounding evidence supports.</p>
+                </div>
+              </div>
+              <div class="callout teal">
+                Shared terms help students, faculty, and staff discuss digital evidence clearly without needing technical forensics expertise.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>02 / Shared language</span>
+              <span>Slide 3 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Let's anchor six quick terms so faculty, staff, and students have a common vocabulary without getting bogged down in technical jargon.",
+            "Pay special attention to the last two: provenance and context. Even if you know nothing about how an AI model works, asking 'Where did this file originate?' and 'What surrounding evidence supports it?' will solve most verification problems on campus."
+          ]
+        },
+        {
+          num: "03",
+          label: "03 / The methods: Manipulation comes in many forms",
+          timing: "5:00–6:30 (1.5 min)",
+          previewSummary: "Spectrum from non-AI edits/recaptioning to voice cloning, lip-sync dialogue replacement, and text-to-video generation.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">03 / The methods</span>
+                <span class="tag-pill">Spectrum of alteration</span>
+              </div>
+              <h2 class="slide-title">Manipulation comes in many forms</h2>
+              <p class="slide-subhead">A misleading clip may use no AI at all. The same verification check works when choosing class media, assessing research evidence, or reviewing a campus message.</p>
+            </div>
+            <div class="slide-body">
+              <div class="grid-4">
+                <div class="card">
+                  <span class="card-eyebrow">No AI required</span>
+                  <div class="card-title">Edited or mislabeled</div>
+                  <p>Real footage is cut, slowed, or given a false date or caption.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Audio synthesis</span>
+                  <div class="card-title">Voice changed</div>
+                  <p>A voice is cloned, converted, or placed over other audio.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Visual &amp; lip sync</span>
+                  <div class="card-title">Face or dialogue altered</div>
+                  <p>A person's face or mouth movement is adjusted to fit new speech.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Text-to-video</span>
+                  <div class="card-title">Scene generated</div>
+                  <p>A model creates a new image or video from text prompts.</p>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>Important guardrail:</strong> A detector or visual clue can raise a question, not settle whether a claim is true.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>03 / The methods</span>
+              <span>Slide 4 of 20</span>
+            </div>
+          `,
+          notes: [
+            "On campus, we encounter everything across this spectrum. Often there is zero AI involved: someone simply takes a real photo or video from three years ago and puts today's date or a false campus caption on it.",
+            "Other times, a voice is cloned or a scene is generated from scratch. Regardless of how it was made, remember that AI detectors and visual clues can raise a question, not settle whether a claim is true."
+          ]
+        },
+        {
+          num: "04",
+          label: "04 / History and fiction: What if Titanic passengers had smartphones?",
+          timing: "6:30–8:30 (2 min)",
+          previewSummary: "Warm-up example of AI-assisted historical fiction. Suggests previewing a 30–45s excerpt and contrasting creative reconstruction vs. primary evidence.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">04 / History and fiction</span>
+                <span class="tag-pill">AI-assisted historical fiction</span>
+              </div>
+              <h2 class="slide-title">What if Titanic passengers had smartphones?</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <span class="card-eyebrow">What you are seeing</span>
+                  <div class="card-title">Constructed visuals, not recovered footage</div>
+                  <p>This video imagines an alternate past. Its visuals are constructed and AI-assisted, not archival Titanic footage.</p>
+                  <ul class="bullet-list">
+                    <li><strong>Watch for:</strong> Which details look like evidence versus modern invention?</li>
+                    <li><strong>Classroom risk:</strong> Reposted clips without their original title can be mistaken for real history.</li>
+                  </ul>
+                  <div class="link-strip">
+                    <a class="ext-chip" href="https://www.youtube.com/results?search_query=What+if+Titanic+passengers+had+smartphones" target="_blank" rel="noopener noreferrer">
+                      Watch example on YouTube ↗
+                    </a>
+                  </div>
+                </div>
+                <div class="card accent-amber">
+                  <span class="card-eyebrow">Takeaway for teaching &amp; research</span>
+                  <div class="card-title">Separate creative reconstruction from primary evidence</div>
+                  <p>A video can be emotionally engaging and visually convincing while depicting a scenario that never happened.</p>
+                  <p>Use established historical records to check factual claims about the Titanic, and label creative reconstructions clearly when showing them in class.</p>
+                </div>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>04 / History and fiction · Tip: preview a 30–45 second excerpt</span>
+              <span>Slide 5 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Here is a quick warm-up example. Rather than playing the full eight-minute clip, you can show a 30-to-45-second excerpt or describe the premise.",
+            "In a history, film, or communication class, a clip like this can spark great discussion. The problem occurs when a clip is clipped and reposted on social media without its original title, leading students or viewers to treat AI-assisted historical fiction as primary evidence."
+          ]
+        },
+        {
+          num: "05",
+          label: "05 / Main case study: In Event of Moon Disaster",
+          timing: "8:30–16:00 (7.5 min)",
+          previewSummary: "Screening slide for MIT's 7-minute film. Read the neutral 15-second July 1969 preface before pressing play.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">05 / Main case study</span>
+                <span class="tag-pill teal">MIT Center for Advanced Virtuality (~7 min)</span>
+              </div>
+              <h2 class="slide-title">In Event of Moon Disaster</h2>
+              <p class="slide-subhead">Imagine Apollo 11 fails. Neil Armstrong and Buzz Aldrin cannot return. President Nixon delivers a contingency speech drafted in 1969.</p>
+            </div>
+            <div class="slide-body">
+              <div class="callout teal">
+                <strong>Preface before pressing play:</strong> Watch as if it is <strong>July 1969</strong> and you are experiencing this broadcast for the first time without hindsight. Notice what feels credible and what you would want to verify before trusting or sharing it.
+              </div>
+              <div class="card">
+                <div class="card-title">Screening guide</div>
+                <p>The film runs approximately <strong>7 minutes</strong>. Play it intact without revealing how it was made yet; the full reveal and breakdown follow after viewing.</p>
+                <div class="link-strip">
+                  <a class="ext-chip" href="https://moondisaster.org/film" target="_blank" rel="noopener noreferrer">
+                    Open MIT Film Page (moondisaster.org/film) ↗
+                  </a>
+                  <a class="ext-chip" href="https://www.youtube.com/results?search_query=In+Event+of+Moon+Disaster+MIT" target="_blank" rel="noopener noreferrer">
+                    Open on YouTube ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>05 / Main case study · Play full ~7-minute film</span>
+              <span>Slide 6 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Say this exact 15-second preface right before pressing play, keeping your tone neutral without mentioning deepfakes or MIT yet:",
+            "\"You already know how Apollo 11 ended, so for the next seven minutes, set hindsight aside. Watch this as if it is July 1969, you are seeing it live for the first time, and pay attention to what makes it feel credible and what you would want to verify before trusting or sharing it.\"",
+            "Play the full 7-minute film uninterrupted so the room experiences the pacing and tension before we debrief."
+          ]
+        },
+        {
+          num: "06",
+          label: "06 / Pause and notice: First reactions",
+          timing: "16:00–18:30 (2.5 min)",
+          previewSummary: "Three immediate debrief prompts before the reveal: Believability cues, Uncertainty points, and First verification move.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">06 / Pause and notice</span>
+                <span class="tag-pill">Audience reflection before the reveal</span>
+              </div>
+              <h2 class="slide-title">What did you notice?</h2>
+              <p class="slide-subhead">Pause before the reveal to separate immediate impressions from verification steps.</p>
+            </div>
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <span class="card-eyebrow">1 · Believability</span>
+                  <div class="card-title">Which moment felt most authentic, and why?</div>
+                  <p>Consider the 1960s news broadcast framing, archival rocket footage, emotional pacing, and Nixon's voice.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">2 · Uncertainty</span>
+                  <div class="card-title">Where did you pause or feel unsure?</div>
+                  <p>Even knowing Apollo 11 succeeded, where would a viewer without strong historical context struggle to tell fact from fiction?</p>
+                </div>
+                <div class="card accent-red">
+                  <span class="card-eyebrow">3 · Verification</span>
+                  <div class="card-title">What would you check first?</div>
+                  <p>Before citing, teaching with, or forwarding this clip, what outside source would you look for first without an AI detector?</p>
+                </div>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>06 / Pause and notice</span>
+              <span>Slide 7 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Take 2 or 3 quick observations from the room before moving to our verification comparison and reveal.",
+            "Ask first: 'What made this feel real?' Usually people point to the 1960s TV static, Walter Cronkite-style broadcast framing, real NASA footage, and the solemn tone of the speech.",
+            "Then ask: 'If you saw this clip out of context with no explanation attached, what outside source or context would you check first, without opening an AI detector?'"
+          ]
+        },
+        {
+          num: "07",
+          label: "07 / Checking the truth: July 1969 vs. Right Now",
+          timing: "18:30–21:00 (2.5 min)",
+          previewSummary: "Side-by-side comparison: How People Could Check the Truth in July 1969 vs. How We Can Check the Truth of This Video Right Now.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">07 / Checking the truth</span>
+                <span class="tag-pill teal">Same verification habit across eras</span>
+              </div>
+              <h2 class="slide-title">Checking the truth: July 1969 vs. Right Now</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <span class="card-eyebrow">July 1969 · Real-time broadcast check</span>
+                  <div class="card-title">How People Could Check the Truth in July 1969</div>
+                  <ul class="bullet-list">
+                    <li><strong>Cross-check live broadcasts:</strong> Tune to multiple independent television and radio networks (CBS, NBC, ABC, BBC) rather than relying on a single feed.</li>
+                    <li><strong>Verify against official mission channels:</strong> Look for confirmation from NASA Mission Control in Houston, White House press briefings, and wire services (AP, UPI).</li>
+                    <li><strong>Check physical print records:</strong> Read next-day national and local newspapers that verified facts with multiple correspondents before going to press.</li>
+                    <li><strong>Notice institutional continuity:</strong> A real presidential address on a national tragedy would trigger immediate, coordinated coverage across government, science, and global press—not an isolated clip.</li>
+                  </ul>
+                </div>
+                <div class="card accent-teal">
+                  <span class="card-eyebrow">Right Now · Digital &amp; archival verification</span>
+                  <div class="card-title">How We Can Check the Truth of This Video Right Now</div>
+                  <ul class="bullet-list">
+                    <li><strong>Trace the source and provenance:</strong> Check where the video is hosted (MIT's <em>In Event of Moon Disaster</em> project page, museum exhibit notes, or YouTube description) to see who made it and why.</li>
+                    <li><strong>Look for explicit framing and credits:</strong> Read the end credits and project documentation naming the director, actor Lewis D. Wheeler, speechwriter William Safire's 1969 draft, and voice/video synthesis partners.</li>
+                    <li><strong>Confirm the underlying historical record:</strong> Check primary NASA Apollo 11 archives, presidential library records, and historical encyclopedias to separate what actually happened from what was staged.</li>
+                    <li><strong>Test against independent sources:</strong> Search news coverage or academic write-ups identifying it as an educational art and media-literacy project rather than recovered archival footage.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>One-Line Bridge:</strong> Notice that in 1969 and in 2026, you never verify a clip by staring harder at the screen—you step outside the frame and check independent, accountable sources.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>07 / Checking the truth</span>
+              <span>Slide 8 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Let's compare how someone sitting in a living room in July 1969 could verify a broadcast like this versus how we can verify this exact video right now.",
+            "In July 1969, you couldn't rely on a single television feed: you checked across CBS, NBC, ABC, and BBC, looked for official confirmation from NASA Mission Control in Houston and AP or UPI wire services, read next-day verified print newspapers, and watched for coordinated institutional response across government and press.",
+            "Right now, we use the exact same logic with modern tools: we trace where the file is hosted on MIT's project page, read the end credits naming actor Lewis D. Wheeler and speechwriter William Safire's 1969 draft, check primary NASA and presidential library archives, and review independent news or academic write-ups.",
+            "One-line bridge for the room: \"Notice that in 1969 and in 2026, you never verify a clip by staring harder at the screen—you step outside the frame and check independent, accountable sources.\""
+          ]
+        },
+        {
+          num: "08",
+          label: "08 / The reveal: Real history, altered media",
+          timing: "21:00–22:15 (1.25 min)",
+          previewSummary: "Separates What is Real (Apollo 11 landed safely, Safire drafted the 1969 contingency speech) from What is Synthetic (Nixon never delivered it).",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">08 / The reveal</span>
+                <span class="tag-pill">Real history + synthetic delivery</span>
+              </div>
+              <h2 class="slide-title">The film mixes authentic context with a fictional broadcast</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card accent-teal">
+                  <span class="card-eyebrow">What is real</span>
+                  <div class="card-title">Authentic historical record</div>
+                  <ul class="bullet-list">
+                    <li>Apollo 11 succeeded safely on July 20, 1969.</li>
+                    <li>The film uses real archival NASA material.</li>
+                    <li>Nixon's staff actually drafted the contingency speech in 1969 (written by speechwriter William Safire).</li>
+                  </ul>
+                </div>
+                <div class="card accent-red">
+                  <span class="card-eyebrow">What is synthetic or fictional</span>
+                  <div class="card-title">Constructed performance</div>
+                  <ul class="bullet-list">
+                    <li>President Nixon never delivered the speech.</li>
+                    <li>The failed-mission broadcast never happened.</li>
+                    <li>Archival Nixon footage and voice were altered to deliver the unwritten speech.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="callout teal">
+                <strong>Academic habit:</strong> Separate what is authentic from what is fabricated. That distinction keeps teaching, research citations, and campus communication accurate.
+                <div class="link-strip" style="margin-top:0.65rem;">
+                  <a class="ext-chip" href="https://moondisaster.org/about" target="_blank" rel="noopener noreferrer">
+                    Read the MIT Project Explainer (moondisaster.org/about) ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>08 / The reveal</span>
+              <span>Slide 9 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Here is why this case study is so valuable for university teaching and research: the most convincing synthetic media rarely invents everything out of thin air.",
+            "Instead, it anchors fabricated speech inside real historical facts. William Safire really did write that contingency speech in July 1969, and the NASA archival footage is authentic. Separating what is real from what is fabricated is the core scholarly skill."
+          ]
+        },
+        {
+          num: "09",
+          label: "09 / Under the hood: How the speech was recreated",
+          timing: "22:15–23:30 (1.25 min)",
+          previewSummary: "4-step production workflow: 1. Archival Nixon footage, 2. Actor Lewis D. Wheeler, 3. Video dialogue replacement, 4. Voice conversion.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">09 / Under the hood</span>
+                <span class="tag-pill">How the broadcast was built</span>
+              </div>
+              <h2 class="slide-title">Archival footage plus altered performance</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-4">
+                <div class="card">
+                  <span class="step-badge">1</span>
+                  <div class="card-title">Start with archival footage</div>
+                  <p>Begin with authentic archival Nixon video from the 1969 era.</p>
+                </div>
+                <div class="card">
+                  <span class="step-badge">2</span>
+                  <div class="card-title">Record an actor</div>
+                  <p>Actor Lewis D. Wheeler performs the unwritten contingency speech.</p>
+                </div>
+                <div class="card">
+                  <span class="step-badge">3</span>
+                  <div class="card-title">Change the speech</div>
+                  <p>Video dialogue replacement adjusts Nixon's mouth movements to match the new words.</p>
+                </div>
+                <div class="card">
+                  <span class="step-badge">4</span>
+                  <div class="card-title">Convert the voice</div>
+                  <p>Voice conversion transforms the actor's vocal delivery to sound like Nixon.</p>
+                </div>
+              </div>
+              <div class="callout">
+                You do not need to identify the specific AI software. Knowing <strong>what changed</strong> tells you what the clip can and cannot support as evidence.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>09 / Under the hood</span>
+              <span>Slide 10 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Briefly, here is how MIT built it: they paired real archival Nixon footage with actor Lewis Wheeler's performance, then used video dialogue replacement and voice conversion so Nixon's mouth and voice matched the unwritten 1969 speech.",
+            "Notice why visual glitch-hunting fails here. There is no sloppy face-paste seam to spot. Knowing what was altered tells you what the clip can and cannot prove."
+          ]
+        },
+        {
+          num: "10",
+          label: "10 / Bridge to campus: Why Moon Disaster matters on campus tomorrow",
+          timing: "23:30–25:00 (1.5 min)",
+          previewSummary: "4 reasons Moon Disaster works for higher ed + 30-second spoken transition linking the film to campus work without a hindsight safety net.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">10 / Bridge to campus</span>
+                <span class="tag-pill">From 1969 counterfactual to daily higher-ed work</span>
+              </div>
+              <h2 class="slide-title">Why <em>Moon Disaster</em> matters on campus tomorrow</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <span class="card-eyebrow">1 · Classroom safety</span>
+                  <div class="card-title">Eliminates partisan friction</div>
+                  <p>A 1969 historical counterfactual lets faculty, staff, and students examine persuasion cues without defensive partisan reactions.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">2 · Blended evidence</span>
+                  <div class="card-title">Shows real facts wrapped around fabricated claims</div>
+                  <p>Real NASA footage and Safire's authentic 1969 memo surround a staged speech, mirroring how partial facts wrap around false claims in student papers and social feeds.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">3 · Beyond eyeballing</span>
+                  <div class="card-title">Proves visual inspection alone fails</div>
+                  <p>Because the broadcast looks and sounds plausible, it proves why gut instinct cannot replace source verification.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">4 · Open documentation</span>
+                  <div class="card-title">Transparently documented</div>
+                  <p>MIT openly credits the actor, speechwriter, and synthesis tools, making it easy to unpack how synthetic media works.</p>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>No Hindsight Safety Net on Campus:</strong> Everyone knows Apollo 11 succeeded, so we watched with a safety net. On campus tomorrow morning, nobody gets a spoiler label before an urgent voicemail or an unverified lecture clip arrives.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>10 / Bridge to campus</span>
+              <span>Slide 11 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Deliver this 30-second spoken transition to bridge the film directly to daily faculty and staff work:",
+            "\"Now, with Moon Disaster, we all had a safety net: we already knew Apollo 11 landed safely. On our campus tomorrow morning, nobody gets that safety net in advance.\"",
+            "\"For faculty and students, the challenge isn't catching a famous historical hoax—it is spotting when real facts get wrapped around a fabricated claim in a video cited in a paper or dropped into a discussion board. For staff and leaders, it is getting an urgent voicemail or video message that sounds completely familiar and asks you to act fast.\"",
+            "\"Moon Disaster shows us how easily polish and authority persuade us when we look only inside the frame. Let's look at how that same habit protects our classrooms and campus operations.\""
+          ]
+        },
+        {
+          num: "11",
+          label: "11 / Beyond video: A deepfake can arrive as a phone call",
+          timing: "25:00–26:45 (1.75 min)",
+          previewSummary: "Audio cloning & synthetic personas: New Hampshire primary robocall ($6M FCC fine) and synthetic AI influencers in Brazil's 2026 election.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">11 / Beyond video</span>
+                <span class="tag-pill">Voice cloning &amp; synthetic personas</span>
+              </div>
+              <h2 class="slide-title">A deepfake can arrive as a phone call</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <span class="card-eyebrow">Voice cloning · FCC enforcement record</span>
+                  <div class="card-title">New Hampshire robocall</div>
+                  <p>The FCC finalized a $6 million forfeiture after a 2024 campaign consultant used an AI-generated voice imitating President Biden to discourage voters in the New Hampshire primary.</p>
+                  <div class="link-strip">
+                    <a class="ext-chip" href="https://www.fcc.gov/document/fcc-finalizes-6m-fine-ai-generated-robocalls-ahead-nh-primary" target="_blank" rel="noopener noreferrer">
+                      Read FCC Enforcement Order ↗
+                    </a>
+                  </div>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Synthetic personas</span>
+                  <div class="card-title">AI influencers in Brazil's 2026 election</div>
+                  <p>Political persuasion does not require imitating a real leader. Campaigns also deploy synthetic personas and AI influencers, such as emerging AI influencers in Brazil's 2026 election, to build rapport and shape narratives.</p>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>Campus connection:</strong> Verify unexpected instructions, payment requests, or sensitive messages through a <strong>known official channel</strong> before responding.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>11 / Beyond video</span>
+              <span>Slide 12 of 20</span>
+            </div>
+          `,
+          notes: [
+            "When people hear 'deepfake,' they picture Hollywood-style video. On a university campus, the bigger operational risk is audio: a phone call, voicemail, or voice memo.",
+            "Voice cloning is fast, inexpensive, and requires far less source audio than video. Whether it is an election robocall or a spoofed call to a campus office, the defense is the same: verify through a known official channel."
+          ]
+        },
+        {
+          num: "12",
+          label: "12 / Purpose and disclosure: Not every synthetic likeness is meant to deceive",
+          timing: "26:45–28:15 (1.5 min)",
+          previewSummary: "Disclosed creative & educational uses: Dalí Lives museum exhibit and Channel 4's Alternative Christmas Message.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">12 / Purpose and disclosure</span>
+                <span class="tag-pill teal">Creative &amp; educational uses</span>
+              </div>
+              <h2 class="slide-title">Not every synthetic likeness is meant to deceive</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <span class="card-eyebrow">Museum interpretation</span>
+                  <div class="card-title">Dalí Lives</div>
+                  <p>The Salvador Dalí Museum uses an explicit AI recreation to help visitors engage with the artist's life and ideas, framed clearly within the museum exhibit.</p>
+                  <div class="link-strip">
+                    <a class="ext-chip" href="https://thedali.org/exhibit/dali-lives/" target="_blank" rel="noopener noreferrer">
+                      Dalí Lives Exhibit ↗
+                    </a>
+                  </div>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Public-service media literacy</span>
+                  <div class="card-title">Channel 4's Alternative Christmas Message</div>
+                  <p>Channel 4's 2020 broadcast used an actress and deepfake visual effects as a staged, openly disclosed warning about digital misinformation.</p>
+                  <div class="link-strip">
+                    <a class="ext-chip" href="https://www.channel4.com/press/news/deepfake-queen-deliver-channel-4s-alternative-christmas-message" target="_blank" rel="noopener noreferrer">
+                      Channel 4 Press Release ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="callout teal">
+                <strong>Takeaway:</strong> <strong>Purpose</strong>, <strong>consent</strong>, and <strong>clear labeling</strong> matter. When using synthetic examples in teaching or campus communications, disclose how and why they were created.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>12 / Purpose and disclosure</span>
+              <span>Slide 13 of 20</span>
+            </div>
+          `,
+          notes: [
+            "It is also important for faculty and instructional designers to see that synthetic media is not inherently unethical. Museums and educators use AI reconstructions to spark curiosity and teach media literacy.",
+            "The ethical line comes down to three things we should model on campus: purpose, consent, and clear labeling so nobody mistakes a reconstruction for an unedited recording."
+          ]
+        },
+        {
+          num: "13",
+          label: "13 / Real-world stakes: Fakes can be believed. Real evidence can be dismissed.",
+          timing: "28:15–30:00 (1.75 min)",
+          previewSummary: "Three campus risks: Impersonation, Non-consensual synthetic abuse, and the 'Liar's dividend' + duty of care not to reshare.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">13 / Real-world stakes</span>
+                <span class="tag-pill">Campus duty of care &amp; trust</span>
+              </div>
+              <h2 class="slide-title">Fakes can be believed. Real evidence can be dismissed.</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <span class="card-eyebrow">Operational risk</span>
+                  <div class="card-title">Impersonation</div>
+                  <p>A fake voice or video can pressure staff or students to send money, share credentials, or bypass normal approvals.</p>
+                </div>
+                <div class="card accent-red">
+                  <span class="card-eyebrow">Personal harm</span>
+                  <div class="card-title">Abuse</div>
+                  <p>Non-consensual synthetic images and humiliating impersonations can target real people, including students and colleagues.</p>
+                </div>
+                <div class="card accent-amber">
+                  <span class="card-eyebrow">Epistemic risk</span>
+                  <div class="card-title">"Liar's dividend"</div>
+                  <p>Someone can dismiss authentic audio, video, or photographic evidence as "just AI" to avoid accountability.</p>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>Campus duty of care:</strong> If a student or colleague is targeted by synthetic abuse or impersonation, <strong>do not reshare the material</strong>. Follow campus reporting and support procedures immediately.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>13 / Real-world stakes</span>
+              <span>Slide 14 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Look at all three columns together. Impersonation threatens campus workflows and finances. Non-consensual synthetic abuse directly harms students and colleagues, and if that ever happens, our duty is never to reshare or investigate it ourselves, but to connect the person immediately with campus reporting and support resources.",
+            "And on the right is the 'liar's dividend': once everyone knows deepfakes exist, anyone caught on real audio or video can claim 'that's AI.' Strong verification habits protect the credibility of real evidence."
+          ]
+        },
+        {
+          num: "14",
+          label: "14 / Practical verification: Seven questions before you cite, teach with, or share",
+          timing: "30:00–32:15 (2.25 min)",
+          previewSummary: "The 7 repeatable verification questions + guardrail on Content Credentials and AI detectors.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">14 / Practical verification</span>
+                <span class="tag-pill teal">A repeatable 7-question habit</span>
+              </div>
+              <h2 class="slide-title">Seven questions before you cite, teach with, or share</h2>
+            </div>
+            <div class="slide-body">
+              <div class="checklist-grid">
+                <div class="checklist-item"><span class="step-badge">1</span> Who made or posted this?</div>
+                <div class="checklist-item"><span class="step-badge">2</span> Where did it first appear?</div>
+                <div class="checklist-item"><span class="step-badge">3</span> Is it labeled, and is provenance available?</div>
+                <div class="checklist-item"><span class="step-badge">4</span> Can independent sources confirm the claim?</div>
+                <div class="checklist-item"><span class="step-badge">5</span> What date and context are attached?</div>
+                <div class="checklist-item"><span class="step-badge">6</span> What emotion is it trying to trigger?</div>
+                <div class="checklist-item" style="grid-column: 1 / -1;"><span class="step-badge">7</span> What can I responsibly say if I am unsure?</div>
+              </div>
+              <div class="callout teal">
+                Use these seven questions for course materials, research evidence, campus messages, or personal sharing. <strong>Content Credentials</strong> can report provenance, and <strong>AI detectors</strong> can raise a question, but neither replaces independent verification.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>14 / Practical verification</span>
+              <span>Slide 15 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Here is the repeatable habit you can share with students in a syllabus module or keep at your desk. You don't have to run all seven like a bureaucratic form; just make them your reflex before citing, teaching with, or forwarding.",
+            "Pay special attention to Question 7: 'What can I responsibly say if I am unsure?' In higher education, modeling intellectual honesty, such as saying 'This clip is circulating, and we have not yet confirmed its origin,' is one of the best habits we can teach."
+          ]
+        },
+        {
+          num: "15",
+          label: "15 / Campus scenarios: When a clip or request looks urgent or convincing on campus",
+          timing: "32:15–35:30 (3.25 min)",
+          previewSummary: "Scenario A (Staff & Leadership: Urgent Voice or Video Request) and Scenario B (Faculty & Students: Questionable Course Media Clip).",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">15 / Campus scenarios</span>
+                <span class="tag-pill">Higher education in action</span>
+              </div>
+              <h2 class="slide-title">When a clip or request looks urgent or convincing on campus</h2>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <span class="card-eyebrow">Scenario A · Staff &amp; Leadership</span>
+                  <div class="card-title">Urgent Voice or Video Request</div>
+                  <p><strong>The situation:</strong> You receive an urgent voice note, voicemail, or video message appearing to come from a supervisor or campus leader asking you to approve a quick change, share sensitive info, or act before a meeting ends.</p>
+                  <ul class="bullet-list">
+                    <li>Do not rely on how familiar the voice or face sounds.</li>
+                    <li>Confirm the request through a <strong>known, separate channel</strong> (an existing phone directory number, campus chat, or in-person check).</li>
+                    <li>Pause on urgency and secrecy cues designed to speed up action.</li>
+                  </ul>
+                </div>
+                <div class="card accent-teal">
+                  <span class="card-eyebrow">Scenario B · Faculty &amp; Students</span>
+                  <div class="card-title">Questionable Course Media Clip</div>
+                  <p><strong>The situation:</strong> A striking video, historical clip, or visual claim surfaces for a lecture, discussion board, or student paper—but the original source, date, or editing history is unclear.</p>
+                  <ul class="bullet-list">
+                    <li>Trace where the clip first appeared and whether it is labeled as edited, staged, or AI-generated.</li>
+                    <li>Check independent, credible sources before treating it as factual evidence.</li>
+                    <li>State clearly what is verified, what remains uncertain, and why the clip is being shown (for example, as a primary source versus a prompt for media critique).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="callout">
+                <strong>Campus Takeaway — The rule:</strong> Treat urgency and polish as signals to slow down, not proof to act or cite.
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>15 / Campus scenarios</span>
+              <span>Slide 16 of 20</span>
+            </div>
+          `,
+          notes: [
+            "So far we've looked at historical examples and national media. Here is where this lands on our campus tomorrow morning.",
+            "For staff and leaders, synthetic media rarely looks like a Hollywood movie—it sounds like an urgent voicemail or quick video message from someone you know, asking you to approve a change, share a file, or move fast before a meeting starts. When that happens, how familiar the voice sounds is not proof. Your first move is simple: step outside that thread and confirm through a known directory number, campus chat, or an in-person check.",
+            "For faculty and students, it shows up when a compelling clip lands in a lecture slide, discussion board, or student paper without clear origin. Before we treat a clip as evidence, we trace where it first appeared, check whether independent sources back it up, and name clearly what is verified versus what is still uncertain.",
+            "In both cases, polish and urgency are signals to slow down, not proof to act or cite."
+          ]
+        },
+        {
+          num: "16",
+          label: "16 / Live audience check: Two-minute campus poll",
+          timing: "35:30–37:30 (2 min)",
+          previewSummary: "Interactive 2-minute poll with Options 1–4. You can highlight cards or click 'Reveal First Moves' from Presenter View to update the Audience Screen live!",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">16 / Live audience check</span>
+                <span class="tag-pill">2-minute interactive poll</span>
+              </div>
+              <h2 class="slide-title">Which one hits closest to home on your side of campus?</h2>
+              <p class="slide-subhead">Vote by show of hands (1–4 fingers) or click any scenario card to highlight the room's top pick.</p>
+            </div>
+            <div class="slide-body">
+              <div class="grid-2">
+                <button type="button" class="poll-card" data-poll="0">
+                  <div class="poll-top">
+                    <span class="card-eyebrow">Option 1 · Staff &amp; Leadership</span>
+                    <span class="poll-pill" id="pollPill0">Option 1</span>
+                  </div>
+                  <div class="card-title">An urgent voicemail or video clip from a leader asking for a fast approval, file, or response.</div>
+                  <div class="first-move-reveal" id="moveBox0">
+                    <strong>First move:</strong> Call or message the person through a <strong>known directory channel</strong>, not the reply button.
+                  </div>
+                </button>
+                <button type="button" class="poll-card" data-poll="1">
+                  <div class="poll-top">
+                    <span class="card-eyebrow">Option 2 · Student Work</span>
+                    <span class="poll-pill" id="pollPill1">Option 2</span>
+                  </div>
+                  <div class="card-title">A student citing or presenting a dramatic video clip with no clear original source.</div>
+                  <div class="first-move-reveal" id="moveBox1">
+                    <strong>First move:</strong> Trace back to the <strong>earliest upload</strong> and look for <strong>independent confirmation</strong>.
+                  </div>
+                </button>
+                <button type="button" class="poll-card" data-poll="2">
+                  <div class="poll-top">
+                    <span class="card-eyebrow">Option 3 · Course Prep</span>
+                    <span class="poll-pill" id="pollPill2">Option 3</span>
+                  </div>
+                  <div class="card-title">A compelling clip you want to use in class or a presentation, but aren't sure how it was edited.</div>
+                  <div class="first-move-reveal" id="moveBox2">
+                    <strong>First move:</strong> Check clear production context and label what is verified versus uncertain.
+                  </div>
+                </button>
+                <button type="button" class="poll-card" data-poll="3">
+                  <div class="poll-top">
+                    <span class="card-eyebrow">Option 4 · Campus Info</span>
+                    <span class="poll-pill" id="pollPill3">Option 4</span>
+                  </div>
+                  <div class="card-title">A campus rumor or screenshot spreading fast before an official update goes out.</div>
+                  <div class="first-move-reveal" id="moveBox3">
+                    <strong>First move:</strong> Check <strong>official campus channels</strong> and confirm the date before forwarding.
+                  </div>
+                </button>
+              </div>
+              <div class="callout teal" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                <span><strong>Discussion prompt:</strong> Before you act, cite, or forward, what is your <strong>FIRST move</strong>?</span>
+                <button type="button" class="btn btn-primary" id="btnRevealMoves">Reveal First Moves</button>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>16 / Live audience check</span>
+              <span>Slide 17 of 20</span>
+            </div>
+          `,
+          notes: [
+            "1. Set up the poll (30 seconds): Read the four options aloud or let the room scan them on screen. Have attendees vote by show of hands (1–4 fingers), then click the matching card in Presenter View (or on screen) to highlight the room's top pick and note the split between staff and faculty.",
+            "2. Crowdsource the first move (60 seconds): Pick whichever option got the most votes and ask: 'You have 15 seconds before you respond or put this in your slides. What is the very first thing you check—without opening an AI detector?' Take 2 or 3 quick answers, then click 'Reveal First Moves.'",
+            "3. Bridge to the takeaway (30 seconds): 'Notice that none of those first moves required technical forensics. You paused, separated polish from proof, and checked outside the clip.'"
+          ]
+        },
+        {
+          num: "17",
+          label: "17 / Apply the method: A post claims classes are canceled today",
+          timing: "37:30–39:15 (1.75 min)",
+          previewSummary: "3-step check on a campus closure screenshot + What to report (verified vs. uncertain + official source).",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">17 / Apply the method</span>
+                <span class="tag-pill">Everyday campus verification</span>
+              </div>
+              <h2 class="slide-title">A post claims classes are canceled today</h2>
+              <p class="slide-subhead">Before citing, forwarding, or acting on a fast-moving campus screenshot, run three quick checks.</p>
+            </div>
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <span class="step-badge">1</span>
+                  <div class="card-title">Find the earliest version</div>
+                  <p>Trace back from the reposted screenshot to see which account actually published it.</p>
+                </div>
+                <div class="card">
+                  <span class="step-badge">2</span>
+                  <div class="card-title">Look for an original university notice</div>
+                  <p>Check the official university homepage, emergency alert system, or campus email notice.</p>
+                </div>
+                <div class="card">
+                  <span class="step-badge">3</span>
+                  <div class="card-title">Confirm date &amp; another official channel</div>
+                  <p>Verify it is not a recycled screenshot from a past storm day and confirm on a second official channel.</p>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="card accent-teal">
+                  <span class="card-eyebrow">What to report</span>
+                  <div class="card-title">State what is verified vs. uncertain</div>
+                  <p>State clearly what you verified, what remains uncertain, and which official source supports your conclusion. That gives students, faculty, and staff a responsible way to communicate under pressure.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Why this example works</span>
+                  <div class="card-title">Same habit at every scale</div>
+                  <p>Whether you are checking a weather closure post, a student's video citation, or an urgent voice message, the verification steps stay identical.</p>
+                </div>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>17 / Apply the method</span>
+              <span>Slide 18 of 20</span>
+            </div>
+          `,
+          notes: [
+            "Here is the everyday scenario every student, faculty member, and staff member recognizes: a screenshot claiming classes are canceled today.",
+            "Notice how fast the three checks work and how 'What to report' gives everyone a responsible template: state what you verified, what remains uncertain, and which official source backs it up."
+          ]
+        },
+        {
+          num: "18",
+          label: "18 / Classroom takeaway: Reusable Faculty Assignment Lab",
+          timing: "39:15–41:15 (2 min)",
+          previewSummary: "D2L Brightspace ready 4-step student assignment prompt (250–350 words) + Quick Rubric + one-click Copy Assignment for D2L.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">18 / Classroom takeaway</span>
+                <span class="tag-pill teal">D2L Brightspace Ready · 30–45 minutes</span>
+              </div>
+              <h2 class="slide-title">Reusable Faculty Assignment Lab: Separating Evidence from Polish</h2>
+            </div>
+            <div class="slide-body">
+              <div class="d2l-panel">
+                <div class="d2l-header">
+                  <div>
+                    <strong>Student Response Prompt (250–350 words):</strong> Watch <em>In Event of Moon Disaster</em> and practice stepping outside the clip rather than relying on gut instinct or AI detectors.
+                  </div>
+                  <button type="button" class="btn btn-primary" id="btnSlideCopyD2L">Copy Assignment for D2L</button>
+                </div>
+                <div class="grid-2">
+                  <div class="d2l-step">
+                    <strong>1. Identify the Persuasion Cues</strong>
+                    Name two specific details in the video (visual, vocal, or contextual) that make the broadcast feel credible as primary historical evidence.
+                  </div>
+                  <div class="d2l-step">
+                    <strong>2. Trace Provenance and Context</strong>
+                    Find the original project page or credits for the film. Who created it, when was it released, and what was its stated purpose?
+                  </div>
+                  <div class="d2l-step">
+                    <strong>3. Separate Real from Fabricated (2 independent sources)</strong>
+                    Using NASA archives, presidential library records, or historical encyclopedias, list two factual elements that happened and two staged or altered elements.
+                  </div>
+                  <div class="d2l-step">
+                    <strong>4. Write a Responsible Citation Note</strong>
+                    Write two sentences explaining what the clip actually is so a reader or audience does not mistake it for a real 1969 broadcast.
+                  </div>
+                </div>
+                <div style="font-size:0.88rem; color:var(--text-secondary);">
+                  <strong>Grading Focus (Quick Rubric):</strong> Provenance check (25%) · Independent verification (50%) · Responsible framing without overclaiming (25%)
+                </div>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>18 / Classroom takeaway · Press A anytime to open D2L Lab</span>
+              <span>Slide 19 of 20</span>
+            </div>
+          `,
+          notes: [
+            "For faculty in the room who want to bring this straight into D2L Brightspace next week, here is a ready-to-paste 30-to-45-minute Source Verification Lab built around In Event of Moon Disaster.",
+            "Students identify two persuasion cues, trace the MIT project provenance, use two independent credible sources to separate what really happened from what was staged, and write a two-sentence responsible citation note.",
+            "You can click 'Copy Assignment for D2L' right on this slide or press A at any time to copy the full prompt and grading rubric."
+          ]
+        },
+        {
+          num: "19",
+          label: "19 / Close & Resources: One habit. Three ways to use it.",
+          timing: "41:15–45:00 (3.75 min + Q&A)",
+          previewSummary: "Final takeaway for Students, Faculty, and Staff + curated resource links and Q&A.",
+          html: `
+            <div class="slide-top">
+              <div class="kicker-bar">
+                <span class="kicker">19 / Close &amp; Resources</span>
+                <span class="tag-pill">Takeaway &amp; curated links</span>
+              </div>
+              <h2 class="slide-title">One habit. Three ways to use it.</h2>
+              <p class="slide-subhead"><strong>Trace the source, check the context, and look for independent evidence</strong> before you rely on or share a claim.</p>
+            </div>
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <span class="card-eyebrow">Students</span>
+                  <div class="card-title">Strengthen your work</div>
+                  <p>Evaluate sources in coursework and avoid spreading unsupported claims.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Faculty</span>
+                  <div class="card-title">Model verification</div>
+                  <p>Teach evidence-checking and choose course media responsibly.</p>
+                </div>
+                <div class="card">
+                  <span class="card-eyebrow">Staff</span>
+                  <div class="card-title">Protect campus trust</div>
+                  <p>Verify suspicious requests and campus messages before acting.</p>
+                </div>
+              </div>
+              <div class="link-strip">
+                <a class="ext-chip" href="https://moondisaster.org/film" target="_blank" rel="noopener noreferrer">In Event of Moon Disaster ↗</a>
+                <a class="ext-chip" href="https://moondisaster.org/about" target="_blank" rel="noopener noreferrer">MIT Project Explainer ↗</a>
+                <a class="ext-chip" href="https://www.youtube.com/results?search_query=What+if+Titanic+passengers+had+smartphones" target="_blank" rel="noopener noreferrer">Titanic What-If ↗</a>
+                <a class="ext-chip" href="https://www.channel4.com/press/news/deepfake-queen-deliver-channel-4s-alternative-christmas-message" target="_blank" rel="noopener noreferrer">Channel 4 Queen ↗</a>
+                <a class="ext-chip" href="https://thedali.org/exhibit/dali-lives/" target="_blank" rel="noopener noreferrer">Dalí Lives ↗</a>
+                <a class="ext-chip" href="https://www.fcc.gov/document/fcc-finalizes-6m-fine-ai-generated-robocalls-ahead-nh-primary" target="_blank" rel="noopener noreferrer">FCC Robocall Order ↗</a>
+                <a class="ext-chip" href="https://www.edutopia.org/search?query=deepfakes+media+literacy" target="_blank" rel="noopener noreferrer">Edutopia Guides ↗</a>
+                <a class="ext-chip" href="https://www.aiforeducation.io/" target="_blank" rel="noopener noreferrer">AI for Education Guides ↗</a>
+              </div>
+            </div>
+            <div class="slide-bottom">
+              <span>19 / Close &amp; Resources · Use your campus reporting process when media involves threats, impersonation, or harm</span>
+              <span>Questions? · Slide 20 of 20</span>
+            </div>
+          `,
+          notes: [
+            "To wrap up: you do not need to spot every pixel artifact or chase every new AI tool. One habit: trace the source, check the context, and look for independent evidence. That single habit protects students in coursework, faculty in teaching and research, and staff in campus operations.",
+            "Remember to use your campus reporting process whenever media involves threats, impersonation, or harm. Leave this slide on screen during Q&A so everyone can explore the links and resources. What questions or examples from your courses or offices would you like to discuss?"
+          ]
+        }
+      ];
+
+      /* ========================================================================
+         LOCAL-FILE SAFE STATE & DUAL-SCREEN PRESENTER SYNCHRONIZATION
+         ======================================================================== */
+      let currentIndex = 0;
+      let firstMovesRevealed = false;
+      const pollSelected = [false, false, false, false];
+      let presenterWin = null;
+      let bc = null;
+
+      try {
+        if ("BroadcastChannel" in window) {
+          bc = new BroadcastChannel("msum_deepfake_workshop_sync");
+          bc.onmessage = function (ev) {
+            if (!ev || !ev.data) return;
+            handleSyncMessage(ev.data, false);
+          };
+        }
+      } catch (err) {
+        bc = null;
+      }
+
+      const slideStage = document.getElementById("slideStage");
+      const slideCounter = document.getElementById("slideCounter");
+      const progressFill = document.getElementById("progressFill");
+      const progressBar = document.getElementById("progressBar");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnPresenterView = document.getElementById("btnPresenterView");
+      const btnPureAudience = document.getElementById("btnPureAudience");
+      const btnRestoreControls = document.getElementById("btnRestoreControls");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnContents = document.getElementById("btnContents");
+      const contentsModal = document.getElementById("contentsModal");
+      const tocContainer = document.getElementById("tocContainer");
+      const btnCloseContents = document.getElementById("btnCloseContents");
+      const btnD2L = document.getElementById("btnD2L");
+      const d2lModal = document.getElementById("d2lModal");
+      const d2lContainer = document.getElementById("d2lContainer");
+      const btnModalCopyD2L = document.getElementById("btnModalCopyD2L");
+      const btnCloseD2L = document.getElementById("btnCloseD2L");
+      const popupAlert = document.getElementById("popupAlert");
+      const btnRetryPresenter = document.getElementById("btnRetryPresenter");
+      const btnFallbackCopyNotes = document.getElementById("btnFallbackCopyNotes");
+      const btnDismissAlert = document.getElementById("btnDismissAlert");
+      const printDeck = document.getElementById("printDeck");
+      const toastBanner = document.getElementById("toastBanner");
+
+      /* ========================================================================
+         CLIPBOARD HELPER WITH FILE:// FALLBACK
+         ======================================================================== */
+      function copyWithFallback(text, successMessage) {
+        function fallbackExecCommand() {
+          const tempArea = document.createElement("textarea");
+          tempArea.value = text;
+          tempArea.setAttribute("readonly", "");
+          tempArea.style.position = "fixed";
+          tempArea.style.top = "-9999px";
+          tempArea.style.left = "-9999px";
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          tempArea.setSelectionRange(0, tempArea.value.length);
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } catch (err) {
+            copied = false;
+          }
+          document.body.removeChild(tempArea);
+          if (copied) {
+            showToast(successMessage);
+          } else {
+            showToast("Unable to access clipboard automatically");
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              showToast(successMessage);
+            },
+            function () {
+              fallbackExecCommand();
+            }
+          );
+        } else {
+          fallbackExecCommand();
+        }
+      }
+
+      function showToast(message) {
+        toastBanner.textContent = message;
+        toastBanner.classList.add("visible");
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(function () {
+          toastBanner.classList.remove("visible");
+        }, 2500);
+      }
+
+      function getCompiledSpeakerNotes() {
+        return SLIDES.map(function (slide) {
+          return "=== Slide " + slide.num + ": " + slide.label + " (" + slide.timing + ") ===\n" + slide.notes.join("\n\n");
+        }).join("\n\n----------------------------------------\n\n");
+      }
+
+      /* ========================================================================
+         BIDIRECTIONAL SYNC BETWEEN AUDIENCE WINDOW & PRESENTER WINDOW
+         ======================================================================== */
+      function pushStateToPresenter() {
+        const payload = {
+          type: "SYNC_STATE",
+          currentIndex: currentIndex,
+          pollSelected: pollSelected.slice(),
+          firstMovesRevealed: firstMovesRevealed
+        };
+        if (presenterWin && !presenterWin.closed) {
+          try {
+            if (typeof presenterWin.__receiveSync === "function") {
+              presenterWin.__receiveSync(payload);
+            }
+          } catch (err) {
+            // Fallback to BroadcastChannel below
+          }
+        }
+        if (bc) {
+          try {
+            bc.postMessage(payload);
+          } catch (err) {}
+        }
+      }
+
+      function handleSyncMessage(msg, shouldRebroadcast) {
+        if (!msg || !msg.type) return;
+        if (msg.type === "GOTO_SLIDE") {
+          renderSlide(msg.index, shouldRebroadcast);
+        } else if (msg.type === "TOGGLE_POLL") {
+          const idx = Number(msg.pollIndex);
+          if (idx >= 0 && idx < 4) {
+            pollSelected[idx] = !pollSelected[idx];
+            if (currentIndex === 16) {
+              renderSlide(16, false);
+            }
+            pushStateToPresenter();
+          }
+        } else if (msg.type === "TOGGLE_FIRST_MOVES") {
+          firstMovesRevealed = !firstMovesRevealed;
+          if (currentIndex === 16) {
+            renderSlide(16, false);
+          }
+          pushStateToPresenter();
+        } else if (msg.type === "REQUEST_STATE") {
+          pushStateToPresenter();
+        } else if (msg.type === "COPY_ALL_NOTES") {
+          copyWithFallback(getCompiledSpeakerNotes(), "All 20 slides of speaker notes copied");
+        }
+      }
+
+      // Expose direct bridge so Presenter Window can call window.opener.__presenterAction(...) under file://
+      window.__presenterAction = function (msg) {
+        handleSyncMessage(msg, true);
+      };
+
+      /* ========================================================================
+         RENDER AUDIENCE SLIDE (NEVER SHOWS SPEAKER NOTES OR TIMERS)
+         ======================================================================== */
+      function renderSlide(targetIndex, syncToPresenter) {
+        if (typeof syncToPresenter === "undefined") syncToPresenter = true;
+        currentIndex = Math.max(0, Math.min(SLIDES.length - 1, targetIndex));
+        const slide = SLIDES[currentIndex];
+
+        if (slide.isHero) {
+          slideStage.classList.add("hero-mode");
+        } else {
+          slideStage.classList.remove("hero-mode");
+        }
+
+        slideStage.innerHTML = slide.html;
+
+        // Wire Slide 16 interactive poll cards & First-Move reveal
+        if (currentIndex === 16) {
+          const cards = slideStage.querySelectorAll(".poll-card");
+          cards.forEach(function (card) {
+            const idx = Number(card.getAttribute("data-poll"));
+            const pill = document.getElementById("pollPill" + idx);
+            if (pollSelected[idx]) {
+              card.classList.add("selected");
+              if (pill) pill.textContent = "Highlighted";
+            }
+            card.addEventListener("click", function () {
+              pollSelected[idx] = !pollSelected[idx];
+              card.classList.toggle("selected", pollSelected[idx]);
+              if (pill) {
+                pill.textContent = pollSelected[idx] ? "Highlighted" : "Option " + (idx + 1);
+              }
+              pushStateToPresenter();
+            });
+          });
+
+          const btnRevealMoves = document.getElementById("btnRevealMoves");
+          function syncMoveBoxes() {
+            for (let i = 0; i < 4; i++) {
+              const box = document.getElementById("moveBox" + i);
+              if (box) box.classList.toggle("visible", firstMovesRevealed);
+            }
+            if (btnRevealMoves) {
+              btnRevealMoves.textContent = firstMovesRevealed ? "Hide First Moves" : "Reveal First Moves";
+            }
+          }
+          syncMoveBoxes();
+          if (btnRevealMoves) {
+            btnRevealMoves.addEventListener("click", function () {
+              firstMovesRevealed = !firstMovesRevealed;
+              syncMoveBoxes();
+              pushStateToPresenter();
+            });
+          }
+        }
+
+        // Wire Slide 18 one-click Copy Assignment for D2L
+        if (currentIndex === 18) {
+          const btnSlideCopyD2L = document.getElementById("btnSlideCopyD2L");
+          if (btnSlideCopyD2L) {
+            btnSlideCopyD2L.addEventListener("click", function () {
+              copyWithFallback(D2L_ASSIGNMENT_PROMPT, "D2L assignment prompt & rubric copied");
+            });
+          }
+        }
+
+        // Update Audience Slide Counter & Progress Bar
+        const displayNum = currentIndex + 1;
+        const paddedCurrent = displayNum < 10 ? "0" + displayNum : String(displayNum);
+        slideCounter.textContent = paddedCurrent + " / " + SLIDES.length;
+        progressFill.style.width = ((displayNum / SLIDES.length) * 100).toFixed(2) + "%";
+        progressBar.setAttribute("aria-valuenow", String(displayNum));
+
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === SLIDES.length - 1;
+
+        try {
+          if (window.location && typeof window.location.hash === "string") {
+            window.location.hash = "slide-" + slide.num;
+          }
+        } catch (err) {}
+
+        if (syncToPresenter) {
+          pushStateToPresenter();
+        }
+      }
+
+      /* ========================================================================
+         OPEN SEPARATE POWERPOINT-STYLE PRESENTER VIEW WINDOW
+         ======================================================================== */
+      function openPresenterWindow() {
+        if (presenterWin && !presenterWin.closed) {
+          presenterWin.focus();
+          pushStateToPresenter();
+          return;
+        }
+
+        const win = window.open(
+          "",
+          "MSUM_PresenterView",
+          "width=1280,height=820,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes"
+        );
+
+        if (!win) {
+          popupAlert.classList.add("open");
+          return;
+        }
+
+        popupAlert.classList.remove("open");
+        presenterWin = win;
+        btnPresenterView.classList.add("btn-active");
+
+        const serializedSlides = JSON.stringify(
+          SLIDES.map(function (s) {
+            return {
+              num: s.num,
+              label: s.label,
+              timing: s.timing,
+              previewSummary: s.previewSummary,
+              notes: s.notes
+            };
+          })
+        ).replace(/<\/script>/gi, "<\\/script>");
+
+        const presenterDocHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presenter View — AI-Generated Media and Deepfakes</title>
+  <style>
+    :root {
+      --bg: #0D1117;
+      --panel: #161B22;
+      --panel-alt: #1F2630;
+      --border: #30363D;
+      --text: #F0F6FC;
+      --text-dim: #C9D1D9;
+      --muted: #8B949E;
+      --red: #C8102E;
+      --red-hover: #A30D25;
+      --teal: #38BDF8;
+      --amber: #F59E0B;
+      --green: #10B981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .p-topbar {
+      background: #090C10;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .p-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #FFFFFF;
+    }
+    .p-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    .timer-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+    }
+    .timer-display {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+      min-width: 72px;
+    }
+    .timer-display.warn { color: var(--amber); }
+    .timer-display.over { color: #F87171; }
+    .clock-display {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 0.65rem;
+    }
+    .p-btn {
+      appearance: none;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .p-btn:hover:not(:disabled) { border-color: #6E7681; background: #28303D; }
+    .p-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .p-btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+    .p-btn-red:hover:not(:disabled) { background: var(--red-hover); }
+    .p-select {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.42rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      max-width: 280px;
+    }
+    .p-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      padding: 1.15rem;
+    }
+    @media (min-width: 960px) {
+      .p-main {
+        grid-template-columns: 44% 1fr;
+      }
+    }
+    .p-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .p-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .p-card.live-card {
+      border-color: rgba(200, 16, 46, 0.65);
+    }
+    .p-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #FCA5A5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .p-eyebrow.next { color: var(--teal); }
+    .p-slide-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.3;
+    }
+    .p-summary {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+    .p-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .p-nav-btn {
+      padding: 0.85rem 1rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+    .notes-box {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      overflow-y: auto;
+    }
+    .notes-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .timing-badge {
+      background: rgba(200, 16, 46, 0.18);
+      border: 1px solid rgba(200, 16, 46, 0.55);
+      color: #FCA5A5;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .notes-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      font-size: 1.08rem;
+      line-height: 1.68;
+      color: #F0F6FC;
+    }
+    .notes-body p {
+      padding-left: 0.9rem;
+      border-left: 3px solid #484F58;
+    }
+    .poll-remote {
+      display: none;
+      margin-top: 0.4rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .poll-remote.visible { display: flex; }
+    .poll-remote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+    .p-toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--green);
+      color: #052E16;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      display: none;
+    }
+    .p-toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="p-topbar">
+    <div class="p-badge">
+      <span class="p-dot"></span>
+      <span>PRESENTER VIEW (Private Laptop Screen)</span>
+    </div>
+
+    <div class="timer-cluster">
+      <span class="timer-display" id="pTimer">00:00</span>
+      <button type="button" class="p-btn p-btn-red" id="pTimerToggle">Start</button>
+      <button type="button" class="p-btn" id="pTimerReset">Reset</button>
+      <span class="clock-display" id="pClock">--:--</span>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <select class="p-select" id="pSlideJump" aria-label="Jump to slide"></select>
+      <button type="button" class="p-btn" id="pCopyNotes">Copy All Notes</button>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <div class="p-col">
+      <div class="p-card live-card">
+        <div class="p-eyebrow">
+          <span>LIVE ON AUDIENCE SCREEN</span>
+          <span id="pCounter">01 / 20</span>
+        </div>
+        <div class="p-slide-title" id="pCurrentTitle">Title: AI-Generated Media and Deepfakes</div>
+        <div class="p-summary" id="pCurrentSummary"></div>
+
+        <!-- Remote Poll Controls for Slide 16 -->
+        <div class="poll-remote" id="pPollRemote">
+          <div class="p-eyebrow" style="color:var(--teal);">Slide 16 Live Poll Remote (Updates Audience Screen)</div>
+          <div class="poll-remote-grid">
+            <button type="button" class="p-btn" data-rp="0" id="rp0">Highlight Option 1</button>
+            <button type="button" class="p-btn" data-rp="1" id="rp1">Highlight Option 2</button>
+            <button type="button" class="p-btn" data-rp="2" id="rp2">Highlight Option 3</button>
+            <button type="button" class="p-btn" data-rp="3" id="rp3">Highlight Option 4</button>
+          </div>
+          <button type="button" class="p-btn p-btn-red" id="rpReveal">Toggle "Reveal First Moves" on Audience Screen</button>
+        </div>
+      </div>
+
+      <div class="p-nav-row">
+        <button type="button" class="p-btn p-nav-btn" id="pPrev">← Previous Slide</button>
+        <button type="button" class="p-btn p-btn-red p-nav-btn" id="pNext">Next Slide →</button>
+      </div>
+
+      <div class="p-card">
+        <div class="p-eyebrow next">
+          <span>NEXT SLIDE PREVIEW</span>
+          <span id="pNextTiming"></span>
+        </div>
+        <div class="p-slide-title" id="pNextTitle">01 / The stakes</div>
+        <div class="p-summary" id="pNextSummary"></div>
+      </div>
+    </div>
+
+    <section class="notes-box" aria-label="Speaker Notes">
+      <div class="notes-toolbar">
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <strong style="font-size:0.95rem; letter-spacing:0.04em; text-transform:uppercase;">Speaker Notes</strong>
+          <span class="timing-badge" id="pTiming">0:00–1:30 (1.5 min)</span>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <button type="button" class="p-btn" id="pFontDown" aria-label="Decrease notes text size">A-</button>
+          <button type="button" class="p-btn" id="pFontUp" aria-label="Increase notes text size">A+</button>
+        </div>
+      </div>
+      <div class="notes-body" id="pNotesBody"></div>
+    </section>
+  </main>
+
+  <div class="p-toast" id="pToast">Copied all speaker notes</div>
+
+  <script>
+    (function () {
+      const P_SLIDES = ${serializedSlides};
+      let idx = 0;
+      let fontPx = 17.5;
+      let elapsedSec = 0;
+      let timerInterval = null;
+      let bc = null;
+
+      try {
+        if ("BroadcastChannel" in window) {
+          bc = new BroadcastChannel("msum_deepfake_workshop_sync");
+          bc.onmessage = function (ev) {
+            if (ev && ev.data && ev.data.type === "SYNC_STATE") {
+              applySync(ev.data);
+            }
+          };
+        }
+      } catch (e) {}
+
+      const pCounter = document.getElementById("pCounter");
+      const pCurrentTitle = document.getElementById("pCurrentTitle");
+      const pCurrentSummary = document.getElementById("pCurrentSummary");
+      const pNextTitle = document.getElementById("pNextTitle");
+      const pNextSummary = document.getElementById("pNextSummary");
+      const pNextTiming = document.getElementById("pNextTiming");
+      const pTiming = document.getElementById("pTiming");
+      const pNotesBody = document.getElementById("pNotesBody");
+      const pSlideJump = document.getElementById("pSlideJump");
+      const pPrev = document.getElementById("pPrev");
+      const pNext = document.getElementById("pNext");
+      const pPollRemote = document.getElementById("pPollRemote");
+      const pTimer = document.getElementById("pTimer");
+      const pTimerToggle = document.getElementById("pTimerToggle");
+      const pTimerReset = document.getElementById("pTimerReset");
+      const pClock = document.getElementById("pClock");
+      const pToast = document.getElementById("pToast");
+
+      pSlideJump.innerHTML = P_SLIDES.map(function (s, i) {
+        return '<option value="' + i + '">' + s.num + ' · ' + s.label + '</option>';
+      }).join("");
+
+      function sendToAudience(payload) {
+        if (window.opener && !window.opener.closed) {
+          try {
+            if (typeof window.opener.__presenterAction === "function") {
+              window.opener.__presenterAction(payload);
+              return;
+            }
+          } catch (e) {}
+        }
+        if (bc) {
+          try { bc.postMessage(payload); } catch (e) {}
+        }
+      }
+
+      function applySync(state) {
+        idx = Math.max(0, Math.min(P_SLIDES.length - 1, state.currentIndex || 0));
+        const cur = P_SLIDES[idx];
+        const nxt = idx + 1 < P_SLIDES.length ? P_SLIDES[idx + 1] : null;
+
+        const disp = idx + 1;
+        pCounter.textContent = (disp < 10 ? "0" + disp : disp) + " / " + P_SLIDES.length;
+        pCurrentTitle.textContent = cur.label;
+        pCurrentSummary.textContent = cur.previewSummary;
+        pTiming.textContent = cur.timing;
+        pSlideJump.value = String(idx);
+
+        pNotesBody.innerHTML = cur.notes.map(function (p) {
+          return "<p>" + p + "</p>";
+        }).join("");
+
+        if (nxt) {
+          pNextTitle.textContent = nxt.label;
+          pNextSummary.textContent = nxt.previewSummary;
+          pNextTiming.textContent = nxt.timing;
+        } else {
+          pNextTitle.textContent = "End of Presentation";
+          pNextSummary.textContent = "Final slide reached. Leave Slide 19 visible during Q&A.";
+          pNextTiming.textContent = "45:00";
+        }
+
+        pPrev.disabled = idx === 0;
+        pNext.disabled = idx === P_SLIDES.length - 1;
+
+        pPollRemote.classList.toggle("visible", idx === 16);
+        if (idx === 16 && Array.isArray(state.pollSelected)) {
+          for (let i = 0; i < 4; i++) {
+            const b = document.getElementById("rp" + i);
+            if (b) {
+              b.classList.toggle("p-btn-red", !!state.pollSelected[i]);
+              b.textContent = state.pollSelected[i] ? "Option " + (i + 1) + " (Highlighted)" : "Highlight Option " + (i + 1);
+            }
+          }
+        }
+      }
+
+      pPrev.addEventListener("click", function () { sendToAudience({ type: "GOTO_SLIDE", index: idx - 1 }); });
+      pNext.addEventListener("click", function () { sendToAudience({ type: "GOTO_SLIDE", index: idx + 1 }); });
+      pSlideJump.addEventListener("change", function () {
+        sendToAudience({ type: "GOTO_SLIDE", index: Number(pSlideJump.value) });
+      });
+
+      document.querySelectorAll("[data-rp]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          sendToAudience({ type: "TOGGLE_POLL", pollIndex: Number(btn.getAttribute("data-rp")) });
+        });
+      });
+
+      document.getElementById("rpReveal").addEventListener("click", function () {
+        sendToAudience({ type: "TOGGLE_FIRST_MOVES" });
+      });
+
+      document.getElementById("pFontUp").addEventListener("click", function () {
+        fontPx = Math.min(26, fontPx + 1.5);
+        pNotesBody.style.fontSize = fontPx + "px";
+      });
+
+      document.getElementById("pFontDown").addEventListener("click", function () {
+        fontPx = Math.max(13, fontPx - 1.5);
+        pNotesBody.style.fontSize = fontPx + "px";
+      });
+
+      document.getElementById("pCopyNotes").addEventListener("click", function () {
+        sendToAudience({ type: "COPY_ALL_NOTES" });
+        pToast.classList.add("show");
+        setTimeout(function () { pToast.classList.remove("show"); }, 2200);
+      });
+
+      // Workshop 45:00 Elapsed Timer
+      function renderTimer() {
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = elapsedSec % 60;
+        pTimer.textContent = (mins < 10 ? "0" + mins : mins) + ":" + (secs < 10 ? "0" + secs : secs);
+        pTimer.classList.toggle("warn", mins >= 40 && mins < 45);
+        pTimer.classList.toggle("over", mins >= 45);
+      }
+
+      pTimerToggle.addEventListener("click", function () {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          pTimerToggle.textContent = "Resume";
+        } else {
+          pTimerToggle.textContent = "Pause";
+          timerInterval = setInterval(function () {
+            elapsedSec++;
+            renderTimer();
+          }, 1000);
+        }
+      });
+
+      pTimerReset.addEventListener("click", function () {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        elapsedSec = 0;
+        pTimerToggle.textContent = "Start";
+        renderTimer();
+      });
+
+      function updateClock() {
+        const d = new Date();
+        pClock.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      document.addEventListener("keydown", function (e) {
+        if (e.target && e.target.tagName === "SELECT") return;
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          sendToAudience({ type: "GOTO_SLIDE", index: idx + 1 });
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          sendToAudience({ type: "GOTO_SLIDE", index: idx - 1 });
+        }
+      });
+
+      window.__receiveSync = applySync;
+      sendToAudience({ type: "REQUEST_STATE" });
+    })();
+  <\/script>
+</body>
+</html>`;
+
+        win.document.open();
+        win.document.write(presenterDocHTML);
+        win.document.close();
+
+        // Sync initial state right after document.write completes
+        window.setTimeout(function () {
+          pushStateToPresenter();
+        }, 60);
+      }
+
+      // Monitor if Presenter Window was closed so button state resets cleanly
+      window.setInterval(function () {
+        if (presenterWin && presenterWin.closed) {
+          presenterWin = null;
+          btnPresenterView.classList.remove("btn-active");
+        }
+      }, 1000);
+
+      /* ========================================================================
+         CLEAN SCREEN (H), FULLSCREEN (F), MODALS & PRINT DECK
+         ======================================================================== */
+      function togglePureAudience() {
+        document.body.classList.toggle("audience-pure");
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(function () {
+                showToast("Fullscreen blocked by browser settings");
+              });
+            }
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          }
+        } catch (err) {
+          showToast("Fullscreen unavailable in this window");
+        }
+      }
+
+      function buildTOC() {
+        tocContainer.innerHTML = SLIDES.map(function (slide, idx) {
+          const activeClass = idx === currentIndex ? " current" : "";
+          return (
+            '<button type="button" class="toc-btn' + activeClass + '" data-slide-idx="' + idx + '">' +
+              '<span><strong>' + slide.num + '</strong> · ' + slide.label + '</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        tocContainer.querySelectorAll(".toc-btn").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const idx = Number(button.getAttribute("data-slide-idx"));
+            renderSlide(idx, true);
+            contentsModal.classList.remove("open");
+          });
+        });
+      }
+
+      function buildD2LModal() {
+        d2lContainer.innerHTML =
+          '<div class="script-card">' +
+            '<div class="script-card-top">' +
+              '<span>Separating Evidence from Polish: Source Verification Lab</span>' +
+              '<span>30–45 minutes · 250–350 words</span>' +
+            '</div>' +
+            '<p><strong>Instructions for Students:</strong> Watch the short film <em>In Event of Moon Disaster</em> (MIT Center for Advanced Virtuality). Even though we know Apollo 11 succeeded, the film blends real historical elements with synthetic audio and video. Your goal is to practice the verification habit you need for college research and everyday media: stepping outside the clip rather than relying on gut instinct or AI detectors.</p>' +
+            '<p><strong>1. Identify the Persuasion Cues:</strong> Name two specific details in the video (visual, vocal, or contextual) that make the broadcast feel credible as primary historical evidence.</p>' +
+            '<p><strong>2. Trace Provenance and Context:</strong> Find the original project page or credits for the film. Who created it, when was it released, and what was its stated purpose?</p>' +
+            '<p><strong>3. Separate Real from Fabricated:</strong> Using at least two independent, credible sources (such as NASA archives, presidential library records, or established historical encyclopedias), list two factual elements in the film that actually happened and two elements that were staged or altered.</p>' +
+            '<p><strong>4. Write a Responsible Citation Note:</strong> Suppose you wanted to reference this video in a research paper or class presentation. Write two sentences explaining what the clip actually is so your audience does not mistake it for a real 1969 broadcast.</p>' +
+            '<p><strong>Grading Focus (Quick Rubric):</strong> Provenance check (25%) · Independent verification (50%) · Responsible framing without overclaiming (25%).</p>' +
+          '</div>';
+      }
+
+      function buildPrintDeck() {
+        printDeck.innerHTML = SLIDES.map(function (slide) {
+          return (
+            '<article class="print-slide-page">' +
+              slide.html +
+              '<div class="print-notes-box">' +
+                '<h4>Speaker Notes (' + slide.timing + ')</h4>' +
+                slide.notes.map(function (p) { return "<p>" + p + "</p>"; }).join("") +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      /* ========================================================================
+         EVENT LISTENERS & INITIALIZATION
+         ======================================================================== */
+      btnPrev.addEventListener("click", function () {
+        renderSlide(currentIndex - 1, true);
+      });
+
+      btnNext.addEventListener("click", function () {
+        renderSlide(currentIndex + 1, true);
+      });
+
+      btnPresenterView.addEventListener("click", openPresenterWindow);
+      btnRetryPresenter.addEventListener("click", openPresenterWindow);
+
+      btnFallbackCopyNotes.addEventListener("click", function () {
+        copyWithFallback(getCompiledSpeakerNotes(), "All 20 slides of speaker notes copied");
+      });
+
+      btnDismissAlert.addEventListener("click", function () {
+        popupAlert.classList.remove("open");
+      });
+
+      btnPureAudience.addEventListener("click", togglePureAudience);
+      btnRestoreControls.addEventListener("click", togglePureAudience);
+
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+
+      btnContents.addEventListener("click", function () {
+        buildTOC();
+        contentsModal.classList.add("open");
+      });
+
+      btnCloseContents.addEventListener("click", function () {
+        contentsModal.classList.remove("open");
+      });
+
+      contentsModal.addEventListener("click", function (e) {
+        if (e.target === contentsModal) contentsModal.classList.remove("open");
+      });
+
+      btnD2L.addEventListener("click", function () {
+        buildD2LModal();
+        d2lModal.classList.add("open");
+      });
+
+      btnCloseD2L.addEventListener("click", function () {
+        d2lModal.classList.remove("open");
+      });
+
+      d2lModal.addEventListener("click", function (e) {
+        if (e.target === d2lModal) d2lModal.classList.remove("open");
+      });
+
+      btnModalCopyD2L.addEventListener("click", function () {
+        copyWithFallback(D2L_ASSIGNMENT_PROMPT, "D2L assignment prompt & rubric copied");
+      });
+
+      // Keyboard navigation
+      document.addEventListener("keydown", function (e) {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        if (e.key === "Escape") {
+          contentsModal.classList.remove("open");
+          d2lModal.classList.remove("open");
+          return;
+        }
+
+        const anyModalOpen =
+          contentsModal.classList.contains("open") ||
+          d2lModal.classList.contains("open");
+        if (anyModalOpen) return;
+
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          renderSlide(currentIndex + 1, true);
+        } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
+          e.preventDefault();
+          renderSlide(currentIndex + 1, true);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          renderSlide(currentIndex - 1, true);
+        } else if (e.key.toLowerCase() === "p") {
+          e.preventDefault();
+          openPresenterWindow();
+        } else if (e.key.toLowerCase() === "h") {
+          e.preventDefault();
+          togglePureAudience();
+        } else if (e.key.toLowerCase() === "c") {
+          e.preventDefault();
+          buildTOC();
+          contentsModal.classList.add("open");
+        } else if (e.key.toLowerCase() === "a") {
+          e.preventDefault();
+          buildD2LModal();
+          d2lModal.classList.add("open");
+        } else if (e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      let startSlide = 0;
+      try {
+        const hashMatch = window.location.hash.match(/^#slide-(\d{2})$/);
+        if (hashMatch) {
+          const parsed = parseInt(hashMatch[1], 10);
+          if (!isNaN(parsed) && parsed >= 0 && parsed < SLIDES.length) {
+            startSlide = parsed;
+          }
+        }
+      } catch (err) {
+        startSlide = 0;
+      }
+
+      renderSlide(startSlide, false);
+      buildPrintDeck();
+    })();
+  </script>
+</body>
+</html>
